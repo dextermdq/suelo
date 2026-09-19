@@ -17,16 +17,23 @@ export const App: React.FC = () => {
   useEffect(() => {
     const init = async () => {
       try {
-        // Cargar programa desde config
-        const yamlUrl = '/config/programa.yaml'
+        console.log('[App] Iniciando...')
+        // Cargar programa desde public
+        console.log('[App] Cargando programa.yaml...')
+        const yamlUrl = '/programa.yaml'
         const response = await fetch(yamlUrl)
+        console.log('[App] Fetch completado, status:', response.status)
         const yamlText = await response.text()
+        console.log('[App] YAML text obtenido, primeras 200 chars:', yamlText.substring(0, 200))
         const data = yaml.load(yamlText)
+        console.log('[App] YAML parseado, tipo:', typeof data, 'keys:', Object.keys(data || {}))
 
         const validacion = validarPrograma(data)
+        console.log('[App] Validación resultado:', validacion)
         if (!validacion.exito) {
-          throw new Error('Programa inválido')
+          throw new Error(`Programa inválido: ${validacion.errores?.join(', ') || 'error desconocido'}`)
         }
+        console.log('[App] Programa válido, ejercicios:', validacion.datos?.ejercicios?.length)
 
         dispatch({
           type: 'SET_PROGRAMA',
@@ -34,22 +41,31 @@ export const App: React.FC = () => {
         })
 
         // Cargar eventos desde IndexedDB
+        console.log('[App] Creando IdbRepo...')
         const repo = new IdbRepo()
 
         // Solicitar persistencia
+        console.log('[App] Solicitando persistencia...')
         const persistido = await repo.solicitarPersistencia()
+        console.log('[App] Persistencia resultado:', persistido)
         dispatch({ type: 'SET_PERSISTIDO', payload: persistido })
 
         // Leer eventos
+        console.log('[App] Leyendo eventos...')
         const eventos = await repo.leerTodo()
+        console.log('[App] Eventos leídos:', eventos.length)
         const estado = reducirEventos(eventos)
+        console.log('[App] Estado derivado calculado')
 
         dispatch({ type: 'SET_ESTADO', payload: estado })
         dispatch({ type: 'SET_CARGANDO', payload: false })
+        console.log('[App] Inicialización completada')
       } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.error('[App] Error fatal:', message, error)
         dispatch({
           type: 'SET_ERROR',
-          payload: `Error al cargar: ${(error as Error).message}`,
+          payload: `Error al cargar: ${message}`,
         })
         dispatch({ type: 'SET_CARGANDO', payload: false })
       }
