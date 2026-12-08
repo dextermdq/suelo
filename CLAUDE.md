@@ -239,3 +239,12 @@ agregar una dependencia nueva — decime qué agrega y por qué no alcanza lo qu
 - [ ] `.gitignore` cubre todo dato personal nuevo que la tarea haya introducido
 - [ ] ADR o README del módulo actualizado si la decisión es estructural
 - [ ] Sin secretos, sin `TODO` sin dueño, sin datos reales en fixtures
+
+# Previsualizaciones
+
+Para ver la app, usá SIEMPRE las herramientas de Playwright MCP.
+No uses la extensión de Chrome ni pidas permisos de navegador.
+
+URL de desarrollo: http://localhost:5173
+
+Mostrame los dos archivos cuando termines.
